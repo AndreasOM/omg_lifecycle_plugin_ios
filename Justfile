@@ -1,6 +1,10 @@
 
 # NOTE: bin/ artifact names are shared across versions - copy artifacts out before switching.
-build: build-47
+build: build-48
+
+build-48:
+	./scripts/generate_xcframework.sh plugin debug 4.8 ../godot-4.8
+	./scripts/generate_xcframework.sh plugin release 4.8 ../godot-4.8
 
 build-47:
 	./scripts/generate_xcframework.sh plugin debug 4.7 ../godot-4.7

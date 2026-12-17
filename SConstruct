@@ -25,7 +25,7 @@ opts.Add(BoolVariable('simulator', "Compilation platform", 'no'))
 opts.Add(BoolVariable('use_llvm', "Use the LLVM / Clang compiler", 'no'))
 opts.Add('target_name', 'Resulting file name.', '')
 opts.Add(PathVariable('target_path', 'The path where the lib is installed.', 'bin/'))
-opts.Add(EnumVariable('version', 'Godot version to target', '', ['', '3.2', '4.0', '4.4', '4.5', '4.7']))
+opts.Add(EnumVariable('version', 'Godot version to target', '', ['', '3.2', '4.0', '4.4', '4.5', '4.7', '4.8']))
 opts.Add(PathVariable('engine_path', 'Path to the Godot engine source tree.', 'godot'))
 
 # Updates the environment with the option variables.
@@ -69,8 +69,9 @@ if engine_major_minor != env['version']:
 # Enable Obj-C modules
 env.Append(CCFLAGS=["-fmodules", "-fcxx-modules"])
 
-# Matches the engine's own minimum: 12.0 up to 4.5, 14.0 from 4.6 on.
-min_ios_version = '14.0' if env['version'] == '4.7' else '12.0'
+# Matches the engine's own minimum (platform/ios/detect.py): 12.0 up to 4.5,
+# 14.0 for 4.6/4.7, 15.0 from 4.8 on.
+min_ios_version = {'4.7': '14.0', '4.8': '15.0'}.get(env['version'], '12.0')
 
 if env['simulator']:
     sdk_name = 'iphonesimulator'
@@ -135,7 +136,7 @@ if env['version'] == '3.2':
 
         if env['arch'] != 'armv7':
             env.Prepend(CXXFLAGS=['-fomit-frame-pointer'])
-elif env['version'] in ('4.0', '4.4', '4.5', '4.7'):
+elif env['version'] in ('4.0', '4.4', '4.5', '4.7', '4.8'):
     env.Prepend(CFLAGS=['-std=gnu11'])
     env.Prepend(CXXFLAGS=['-DVULKAN_ENABLED', '-std=gnu++17'])
 

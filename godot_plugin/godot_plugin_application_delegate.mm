@@ -1,8 +1,16 @@
 #import "godot_plugin_application_delegate.h"
 
-//#import "platform/ios/godot_app_delegate.h"
-// Godot 4.4 -> 4.5
+// Engine app delegate, by Godot version:
+// - up to 4.4: platform/ios/godot_app_delegate.h, GodotApplicationDelegate
+// - 4.5 - 4.7: drivers/apple_embedded/godot_app_delegate.h, GDTApplicationDelegate
+// - 4.8+:      drivers/apple_embedded/godot_app_delegate_apple_embedded.h, GDTAppDelegate
+#if __has_include("drivers/apple_embedded/godot_app_delegate_apple_embedded.h")
+#import "drivers/apple_embedded/godot_app_delegate_apple_embedded.h"
+#define OMG_ENGINE_APP_DELEGATE GDTAppDelegate
+#else
 #import "drivers/apple_embedded/godot_app_delegate.h"
+#define OMG_ENGINE_APP_DELEGATE GDTApplicationDelegate
+#endif
 
 #import "godot_plugin_implementation.h"
 
@@ -10,9 +18,7 @@ struct PluginApplicationDelegateInitializer {
 	PluginApplicationDelegateInitializer() {
 		NSLog(@"OMGLifecyclePlugin_iOS - PluginApplicationDelegateInitializer - Constructor");
 
-//		[GodotApplicationDelegate addService:[PluginApplicationDelegate shared]];
-// Godot 4.4 -> 4.5
-		[GDTApplicationDelegate addService:[PluginApplicationDelegate shared]];
+		[OMG_ENGINE_APP_DELEGATE addService:[PluginApplicationDelegate shared]];
 	}
 };
 static PluginApplicationDelegateInitializer initializer;
